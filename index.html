@@ -216,61 +216,14 @@
       margin: 0 0.3rem;
     }
 
-    .scripture-quote {
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-size: 0.98rem;
-      color: var(--text-muted);
-      max-width: 460px;
-      margin: 0.5rem auto 0.25rem;
-      line-height: 1.5;
-    }
-
-    .scripture-ref {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      color: var(--gold-dark);
-      text-transform: uppercase;
-    }
-
-    .seal-divider {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.85rem;
-      margin: 1.35rem 0 1.5rem;
-    }
-
-    .seal-line {
+    .gold-divider {
       height: 1px;
-      flex: 1;
-      max-width: 150px;
+      max-width: 240px;
+      margin: 1.25rem auto 1.5rem;
       background: linear-gradient(90deg, transparent, var(--champagne-gold), transparent);
     }
 
-    .wax-seal {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #D98A96, #A85260 75%, #843B47 100%);
-      box-shadow:
-        0 4px 10px rgba(132, 59, 71, 0.3),
-        inset 0 2px 4px rgba(255, 255, 255, 0.35);
-      border: 2px solid #C97683;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      color: #FFF6F7;
-      font-size: 0.88rem;
-      font-weight: 600;
-      user-select: none;
-      flex-shrink: 0;
-    }
-
-    /* Quick Hero Action Buttons (Thumb-Friendly) */
+    /* Quick Hero Action Buttons */
     .hero-cta-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -393,7 +346,6 @@
       box-shadow: 0 0 0 3px rgba(184, 107, 119, 0.15);
     }
 
-    /* Custom Big Tap-Target File Upload Box */
     .file-drop-label {
       display: flex;
       align-items: center;
@@ -462,7 +414,7 @@
       border-radius: 10px;
     }
 
-    /* Filter Tabs (All / Present / Pending) */
+    /* Filter Tabs */
     .filter-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -530,7 +482,7 @@
       font-size: 0.88rem;
     }
 
-    /* Guest Cards List (Super Easy Tap Targets on Both Phone & Desktop) */
+    /* Guest Cards List */
     .guest-list {
       display: flex;
       flex-direction: column;
@@ -587,7 +539,6 @@
       text-decoration: underline;
     }
 
-    /* Big Thumb-Friendly Check-In Button */
     .checkin-btn {
       flex-shrink: 0;
       min-width: 132px;
@@ -624,7 +575,6 @@
       border: 1px dashed var(--border-delicate);
     }
 
-    /* Floating Bottom Navigation Bar for Mobile Phones */
     .mobile-bottom-nav {
       display: none;
     }
@@ -815,10 +765,7 @@
         <div class="invite-eyebrow">Wedding Reception Check-In</div>
         <h1 class="couple-names">John Mark <span class="amp">&amp;</span> Jenilyn</h1>
 
-        <div class="seal-divider">
-          <div class="seal-line"></div>
-          <div class="seal-line"></div>
-        </div>
+        <div class="gold-divider"></div>
 
         <div class="hero-cta-group">
           <a href="#checkin-section" class="cta-btn cta-primary" onclick="focusSearch()">Check In Guests</a>
@@ -844,7 +791,7 @@
 
     <div id="statusMessage" class="toast"></div>
 
-    <!-- GUEST CHECK-IN SECTION (Front and Center for Mobile Use) -->
+    <!-- GUEST CHECK-IN SECTION -->
     <section class="section-card" id="checkin-section">
       <h2 class="section-title">Guest Attendance List</h2>
       <p class="section-desc">Tap a guest's button on the right to mark them <strong>Present</strong>.</p>
@@ -908,12 +855,27 @@
 
   <script>
     const STORAGE_KEY = 'guest_rsvp_portal_data';
-    let guests = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    let currentFilter = 'all';
 
     function normalizeKey(name) {
-      return name.replace(/\s+/g, ' ').trim().toLowerCase();
+      return String(name || '').replace(/\s+/g, ' ').trim().toLowerCase();
     }
+
+    function isTimestampOrInvalid(val) {
+      const s = String(val || '').trim();
+      if (!s) return true;
+      if (/^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}/.test(s)) return true;
+      if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(s)) return true;
+      if (s.includes('GMT+') || s.includes('GMT-') || s.includes('UTC')) return true;
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return true;
+      return false;
+    }
+
+    let guests = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').filter(function(g) {
+      return g && g.name && !isTimestampOrInvalid(g.name);
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(guests));
+
+    let currentFilter = 'all';
 
     function findGuestByName(name) {
       const key = normalizeKey(name);
@@ -934,7 +896,7 @@
       setTimeout(function() {
         el.textContent = '';
         el.style.backgroundColor = 'transparent';
-      }, 4000);
+      }, 4500);
     }
 
     function focusSearch() {
@@ -980,8 +942,8 @@
       const input = document.getElementById('guestNameInput');
       const name = input.value.replace(/\s+/g, ' ').trim();
 
-      if (!name) {
-        showMessage('Please enter a guest name.', true);
+      if (!name || isTimestampOrInvalid(name)) {
+        showMessage('Please enter a valid First Name and Last Name.', true);
         return;
       }
 
@@ -1003,14 +965,15 @@
     }
 
     function parseFullCSV(text) {
+      const cleanText = text.replace(/^\uFEFF/, '');
       const rows = [];
       let currentRow = [];
       let currentCell = '';
       let inQuotes = false;
 
-      for (let i = 0; i < text.length; i++) {
-        const char = text[i];
-        const nextChar = text[i + 1];
+      for (let i = 0; i < cleanText.length; i++) {
+        const char = cleanText[i];
+        const nextChar = cleanText[i + 1];
 
         if (char === '"') {
           if (inQuotes && nextChar === '"') {
@@ -1067,15 +1030,23 @@
         }
 
         const headers = rows[0].map(function(h) { return h.toLowerCase().trim(); });
-        const nameColIndex = headers.findIndex(function(h) {
+
+        let nameColIndex = headers.findIndex(function(h) {
           return h === '(first name last name)' ||
                  h === 'first name last name' ||
                  h === 'full_name' ||
-                 h === 'full name';
+                 h === 'full name' ||
+                 (h.includes('first name') && h.includes('last name'));
         });
 
         if (nameColIndex === -1) {
-          showMessage('Error: Could not find the "(First Name Last Name)" or "full_name" column.', true);
+          nameColIndex = headers.findIndex(function(h) {
+            return h.includes('name') && !h.includes('username') && !h.includes('timestamp');
+          });
+        }
+
+        if (nameColIndex === -1) {
+          showMessage('Error: Could not find the "(First Name Last Name)" column in your CSV.', true);
           fileInput.value = '';
           updateFileName();
           return;
@@ -1089,7 +1060,7 @@
           const individualNames = rawCell.split(/\r?\n/).map(function(n) {
             return n.replace(/\s+/g, ' ').trim();
           }).filter(function(n) {
-            return n.length > 0;
+            return n.length > 0 && !isTimestampOrInvalid(n);
           });
 
           individualNames.forEach(function(guestName) {
@@ -1110,7 +1081,7 @@
         updateFileName();
         saveToStorage();
         renderList();
-        showMessage('Imported ' + addedCount + ' guests. Skipped ' + skippedCount + ' duplicates.');
+        showMessage('Imported ' + addedCount + ' guest names. Skipped ' + skippedCount + ' duplicates.');
       };
 
       reader.readAsText(file);
