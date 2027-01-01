@@ -127,7 +127,7 @@ let supabase = null;
 let sdkProblem = "";
 if (supabaseReady) {
   if (window.supabase && typeof window.supabase.createClient === "function") {
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    supabase = window.supabase.createClient(sb_publishable_BSGR7UehlfGrOUgvDTWzwQ_nYaULNi1);
   } else {
     sdkProblem = "The Supabase library did not load. Check your internet connection, then refresh the page.";
   }
